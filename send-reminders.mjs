@@ -1,7 +1,8 @@
 import admin from 'firebase-admin';
 
+const rawKey = process.env.FIREBASE_SERVICE_ACCOUNT.replace(/^﻿/, '').trim();
 admin.initializeApp({
-  credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
+  credential: admin.credential.cert(JSON.parse(rawKey)),
 });
 const db = admin.firestore();
 
