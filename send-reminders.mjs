@@ -24,11 +24,13 @@ for (const docSnap of snap.docs) {
   for (const t of d.reminderTimes) {
     const [h, m] = String(t).split(':').map(Number);
     if (Number.isNaN(h) || Number.isNaN(m)) continue;
-    // fenêtre de 15 min après l'heure prévue (le cron passe toutes les 10 min),
-    // avec gestion du passage de minuit
+    // fenêtre de 6h après l'heure prévue : GitHub Actions ne garantit pas la
+    // fréquence du cron (retards de 1 à 4h observés), donc on rattrape les
+    // rappels en retard plutôt que de les rater ; lastSent évite les doublons.
+    // Gestion du passage de minuit incluse.
     let diff = curMinutes - (h * 60 + m);
     if (diff < 0) diff += 1440;
-    if (diff < 15 && lastSent[t] !== today) {
+    if (diff < 360 && lastSent[t] !== today) {
       messages.push({
         to: d.pushToken,
         title: "💰 N'oublie pas tes dépenses",
