@@ -49,9 +49,12 @@ for (const docSnap of snap.docs) {
     }
   }
 
-  // Rappels d'habitudes (une entrée par habitude ayant un rappel programmé)
+  // Rappels d'habitudes (une entrée par habitude ayant un rappel programmé).
+  // Rappel intelligent : on ne sonne pas si l'habitude est déjà cochée aujourd'hui.
+  const habitLogs = d.habitLogs || {};
   for (const r of d.habitReminders || []) {
     if (!r || !r.time || !r.habitId) continue;
+    if (habitLogs[`${r.habitId}_${today}`]) continue;
     const [h, m] = String(r.time).split(':').map(Number);
     if (Number.isNaN(h) || Number.isNaN(m)) continue;
     const key = `hab:${r.habitId}:${r.time}`;
